@@ -17,5 +17,5 @@ jobs:
       - run: node e2e/mcp.mjs
       - run: node e2e/features.mjs
       - run: npm run package
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with: { name: qa-sessionlab, path: qa-sessionlab.zip }
