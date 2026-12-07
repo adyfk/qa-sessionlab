@@ -13,7 +13,7 @@ export function SettingsPanel({ state, toast }: { state: AppState; toast: Toast 
   const [swOrigins, setSwOrigins] = useState<string[]>([]);
   const loadSw = async () => setSwOrigins(await call<string[]>('swBlockedOrigins'));
   useEffect(() => { void loadSw(); }, []);
-  const [agent, setAgent] = useState<{ status: string; lastError: string; token: string } | null>(null);
+  const [agent, setAgent] = useState<{ status: string; lastError: string } | null>(null);
   const [port, setPort] = useState(String(s.agentPort));
   useEffect(() => {
     const load = async () => setAgent(await call('agentStatus'));
@@ -21,7 +21,7 @@ export function SettingsPanel({ state, toast }: { state: AppState; toast: Toast 
     const timer = setInterval(load, 1500);
     return () => clearInterval(timer);
   }, []);
-  const mcpCmd = agent ? `claude mcp add qa-sessionlab -e QSL_TOKEN=${agent.token}${s.agentPort !== 17321 ? ` -e QSL_PORT=${s.agentPort}` : ''} -- node <QA-SessionLab-folder>/tools/mcp/qsl-mcp.mjs` : '';
+  const mcpCmd = agent ? `claude mcp add qa-sessionlab${s.agentPort !== 17321 ? ` -e QSL_PORT=${s.agentPort}` : ''} -- node <QA-SessionLab-folder>/tools/mcp/qsl-mcp.mjs` : '';
   const save = (patch: Partial<Settings>) => toast.run(() => call('saveSettings', { patch }), t('c.saved'));
   const Toggle = ({ k, label, hint }: { k: keyof Settings; label: MessageKey; hint: MessageKey }) => (
     <label class="check" style={{ alignItems: 'flex-start' }}>
@@ -61,20 +61,16 @@ export function SettingsPanel({ state, toast }: { state: AppState; toast: Toast 
           <>
             <div class="row small">
               <span class={`tag ${agent.status === 'connected' ? 'ok' : 'warn'}`}>{agent.status === 'connected' ? t('set.aiConnected') : agent.status === 'connecting' ? t('set.aiConnecting') : t('set.aiWaiting')}</span>
-              {agent.status !== 'connected' && agent.lastError && <span class="muted small grow">{agent.lastError === 'wrongToken' ? t('set.aiWrongToken') : agent.lastError === 'noServer' ? t('set.aiNoServer', { port: s.agentPort }) : agent.lastError}</span>}
+              {agent.status !== 'connected' && agent.lastError && <span class="muted small grow">{agent.lastError === 'noServer' ? t('set.aiNoServer', { port: s.agentPort }) : agent.lastError}</span>}
             </div>
             <div class="row">
               <label class="field" style={{ width: 110 }}><span>{t('set.port')}</span>
                 <input type="number" value={port} onInput={(e) => setPort((e.target as HTMLInputElement).value)} onBlur={() => { const n = Number(port); if (n > 1023 && n < 65536 && n !== s.agentPort) void save({ agentPort: n }); }} />
               </label>
-              <label class="field grow"><span>{t('set.token')}</span>
-                <div class="row"><input type="text" readOnly value={agent.token} class="mono" /><button class="btn sm" onClick={async () => { await copy(agent.token); toast.show(t('set.tokenCopied')); }}>{t('c.copy')}</button></div>
-              </label>
             </div>
             <div class="field"><span>{t('set.register')}</span>
               <div class="row"><input type="text" readOnly value={mcpCmd} class="mono" /><button class="btn sm" onClick={async () => { await copy(mcpCmd); toast.show(t('set.cmdCopied')); }}>{t('c.copy')}</button></div>
             </div>
-            <button class="btn sm" style={{ alignSelf: 'flex-start' }} onClick={() => save({ agentToken: '' }).then(() => call('agentStatus')).then(setAgent)}>{t('set.newToken')}</button>
           </>
         )}
       </div>

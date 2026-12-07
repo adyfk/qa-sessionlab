@@ -1,8 +1,6 @@
 // End-to-end test of the AI control path: real MCP client (stdio JSON-RPC) -> qsl-mcp.mjs -> WebSocket -> extension.
 import { chromium } from 'playwright';
 import { spawn } from 'node:child_process';
-import { createRequire } from 'node:module';
-const require = createRequire(import.meta.url);
 import http from 'node:http';
 import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -35,9 +33,9 @@ let [sw] = ctx.serviceWorkers(); if (!sw) sw = await ctx.waitForEvent('servicewo
 const d = await ctx.newPage(); await d.goto(`chrome-extension://${new URL(sw.url()).host}/popup.html`);
 const call = (type, p = {}) => d.evaluate(async ([t, p]) => (await chrome.runtime.sendMessage({ type: t, ...p })).result, [type, p]);
 
-// MCP server first, with a WRONG token: the extension must refuse it
-const startMcp = (token) => {
-  const proc = spawn(process.execPath, ['tools/mcp/qsl-mcp.mjs'], { env: { ...process.env, QSL_TOKEN: token, QSL_PORT: String(PORT) }, stdio: ['pipe', 'pipe', 'pipe'] });
+// Start the local MCP server without a token.
+const startMcp = () => {
+  const proc = spawn(process.execPath, ['tools/mcp/qsl-mcp.mjs'], { env: { ...process.env, QSL_PORT: String(PORT) }, stdio: ['pipe', 'pipe', 'pipe'] });
   let buf = ''; const waiters = new Map(); let id = 1; const errLog = [];
   proc.stdout.on('data', (c) => { buf += c; let i; while ((i = buf.indexOf('\n')) >= 0) { const m = JSON.parse(buf.slice(0, i)); buf = buf.slice(i + 1); waiters.get(m.id)?.(m); } });
   proc.stderr.on('data', (c) => errLog.push(String(c).trim()));
@@ -47,34 +45,11 @@ const startMcp = (token) => {
 };
 
 await call('saveSettings', { patch: { agentEnabled: true, agentPort: PORT } });
-const { token } = await call('agentStatus');
-await sleep(1500); // let the install migration run; it must not revert our port (regression: unlocked settings writes)
+await sleep(1500); // let the install migration finish
 const st0 = await call('getState');
-const { token: token2 } = await call('agentStatus');
-check('Token is stable (no concurrent regeneration)', token2 === token && st0.settings.agentToken === token);
 check('Settings survive concurrent writes (port kept)', st0.settings.agentPort === PORT && st0.settings.agentEnabled === true, `port ${st0.settings.agentPort} vs ${PORT}`);
-let bad = startMcp('wrong-token');
-await sleep(2500);
-const badStatus = await bad.tool('qsl_status');
-check('Wrong token is refused', badStatus.isError && bad.errLog.join(' ').includes('rejected'), String(badStatus.value).slice(0, 80));
-bad.proc.kill(); await sleep(500);
-
-const mcp = startMcp(token);
+const mcp = startMcp();
 await sleep(600);
-// a rogue local client pretending to be the extension must not learn the token
-const rogue = await new Promise((resolve) => {
-  const net = require('node:net');
-  const sock = net.connect(PORT, '127.0.0.1', () => {
-    sock.write(`GET /qsl HTTP/1.1\r\nHost: 127.0.0.1\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nOrigin: chrome-extension://rogue\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\nSec-WebSocket-Version: 13\r\n\r\n`);
-    const msg = Buffer.from(JSON.stringify({ type: 'hello', nonce: 'abc' }));
-    const mask = Buffer.from([1, 2, 3, 4]);
-    sock.write(Buffer.concat([Buffer.from([0x81, 0x80 | msg.length]), mask, Buffer.from(msg.map((b, i) => b ^ mask[i & 3]))]));
-  });
-  let got = '';
-  sock.on('data', (c) => { got += c.toString('latin1'); });
-  setTimeout(() => { sock.destroy(); resolve(got); }, 800);
-});
-check('Token is never sent to a connecting client', !rogue.includes(token) && rogue.includes('challenge'), JSON.stringify(rogue.slice(0, 300)));
 const init = await mcp.rpc('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'test', version: '1' } });
 check('MCP initialize', init.result?.serverInfo?.name === 'qa-sessionlab');
 const tl = await mcp.rpc('tools/list', {});

@@ -83,7 +83,7 @@ export const pt_BR: Dict = {
   'set.inherit': 'Links abertos de uma sessão continuam nela', 'set.inheritHint': 'Inclui target=_blank, window.open e clique do meio.',
   'set.mask': 'Ocultar senhas / OTP / cartões nas gravações', 'set.maskHint': 'Os passos gravados mostram •••••• em vez do valor.',
   'set.emailDomain': 'Domínio de e-mail de teste (um que seu capturador de e-mail receba, ex.: mailinator.com ou seu domínio do Mailpit)',
-  'set.ai': 'Controle por IA (MCP)', 'set.aiHint': 'Permita que um agente de IA (Claude Code, Claude Desktop, Cursor…) use o SessionLab: criar papéis, abrir páginas como um papel, ler/clicar/digitar, comparar papéis e gravar bugs. Somente local, protegido pelo token.',
+  'set.ai': 'Controle por IA (MCP)', 'set.aiHint': 'Permita que um agente de IA (Claude Code, Claude Desktop, Cursor…) use o SessionLab: criar papéis, abrir páginas como um papel, ler/clicar/digitar, comparar papéis e gravar bugs. Conexão local sem autenticação.',
   'set.aiAllow': 'Permitir controle por IA', 'set.aiConnected': '● conectado', 'set.aiConnecting': 'conectando…', 'set.aiWaiting': 'aguardando o servidor MCP',
   'set.port': 'Porta', 'set.token': 'Token', 'set.tokenCopied': 'Token copiado', 'set.register': 'Registrar no Claude Code (troque o caminho da pasta)',
   'set.cmdCopied': 'Comando copiado', 'set.newToken': 'Gerar novo token', 'set.aiNoServer': 'Ainda não há servidor MCP em 127.0.0.1:{port}', 'set.aiWrongToken': 'O servidor MCP usou outro token — copie o token novamente',

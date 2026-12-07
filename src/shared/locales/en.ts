@@ -102,7 +102,7 @@ export const en = {
   'set.inherit': 'Links opened from a session tab stay in that session', 'set.inheritHint': 'Covers target=_blank, window.open and middle-click.',
   'set.mask': 'Mask passwords / OTP / card fields in recordings', 'set.maskHint': 'Recorded steps show •••••• instead of the value.',
   'set.emailDomain': 'Test email domain (use one your mail catcher receives, e.g. mailinator.com or your Mailpit domain)',
-  'set.ai': 'AI control (MCP)', 'set.aiHint': 'Let an AI agent (Claude Code, Claude Desktop, Cursor…) drive SessionLab: create roles, open pages as a role, read/click/type, compare roles, record bugs. Local only, protected by the token below.',
+  'set.ai': 'AI control (MCP)', 'set.aiHint': 'Let an AI agent (Claude Code, Claude Desktop, Cursor…) drive SessionLab: create roles, open pages as a role, read/click/type, compare roles, record bugs. Local connection without authentication.',
   'set.aiAllow': 'Allow AI control', 'set.aiConnected': '● connected', 'set.aiConnecting': 'connecting…', 'set.aiWaiting': 'waiting for the MCP server',
   'set.port': 'Port', 'set.token': 'Token', 'set.tokenCopied': 'Token copied', 'set.register': 'Register with Claude Code (replace the folder path)',
   'set.cmdCopied': 'Command copied', 'set.newToken': 'Generate new token', 'set.aiNoServer': 'No MCP server is running on 127.0.0.1:{port} yet', 'set.aiWrongToken': 'The MCP server used a different token — copy the token again',

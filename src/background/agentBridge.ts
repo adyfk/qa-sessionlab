@@ -1,5 +1,5 @@
 import { toMarkdown } from '../shared/report';
-import { getSettings, saveSettings, tabSession, getSession } from './state';
+import { getSettings, tabSession, getSession } from './state';
 
 /**
  * AI control bridge.
@@ -7,14 +7,13 @@ import { getSettings, saveSettings, tabSession, getSession } from './state';
  *   AI client ⇄ (stdio MCP) ⇄ tools/mcp/qsl-mcp.mjs ⇄ ws://127.0.0.1:<port> ⇄ this service worker
  *
  * The extension is the WebSocket *client*: it only connects when the user enabled "AI control" in
- * Settings, and the server must authenticate with the token shown there before any command runs.
+ * Settings. The local server can issue commands while AI control is enabled.
  * Commands reuse the same handler as the UI, plus page-automation helpers for session tabs.
  */
 
 type Handler = (msg: { type: string; [k: string]: unknown }) => Promise<unknown>;
 let handler: Handler | null = null;
 let ws: WebSocket | null = null;
-let authed = false;
 let status: 'off' | 'connecting' | 'connected' | 'waiting' = 'off';
 let lastError = '';
 let retryTimer: ReturnType<typeof setTimeout> | undefined;
@@ -24,27 +23,6 @@ export function agentStatus() {
   // Opening Settings → AI control is a good moment to retry immediately instead of waiting for back-off.
   if (status !== 'connected') void connect();
   return { status, lastError };
-}
-
-/**
- * Single-flight: concurrent callers (auto-connect, Settings page, MCP status) must all get the same
- * token. Without this, two callers could each generate one and the user would copy a stale token.
- */
-let tokenInFlight: Promise<string> | null = null;
-export function ensureToken(): Promise<string> {
-  tokenInFlight ??= (async () => {
-    try {
-      const s = await getSettings();
-      if (s.agentToken) return s.agentToken;
-      const bytes = crypto.getRandomValues(new Uint8Array(18));
-      const token = btoa(String.fromCharCode(...bytes)).replace(/[+/=]/g, '').slice(0, 24);
-      await saveSettings({ agentToken: token });
-      return (await getSettings()).agentToken;
-    } finally {
-      tokenInFlight = null;
-    }
-  })();
-  return tokenInFlight;
 }
 
 export function startAgentBridge(h: Handler) {
@@ -62,9 +40,7 @@ async function connect() {
   const s = await getSettings();
   if (!s.agentEnabled) { status = 'off'; ws?.close(); ws = null; return; }
   if (ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)) return;
-  await ensureToken();
   status = 'connecting';
-  authed = false;
   let sock: WebSocket;
   try {
     sock = new WebSocket(`ws://127.0.0.1:${s.agentPort}/qsl`);
@@ -72,27 +48,14 @@ async function connect() {
     status = 'waiting'; lastError = 'noServer'; return;
   }
   ws = sock;
-  // Mutual challenge-response: the token itself never travels over the socket.
-  const myNonce = randomHex(16);
   sock.onopen = () => {
-    sock.send(JSON.stringify({ type: 'hello', product: 'qa-sessionlab', version: chrome.runtime.getManifest().version, nonce: myNonce }));
+    sock.send(JSON.stringify({ type: 'hello', product: 'qa-sessionlab', version: chrome.runtime.getManifest().version }));
+    status = 'connected'; lastError = ''; retryDelay = 750;
   };
   sock.onmessage = async (ev) => {
-    let m: { type?: string; nonce?: string; proof?: string; id?: number; method?: string; params?: Record<string, unknown> };
+    let m: { id?: number; method?: string; params?: Record<string, unknown> };
     try { m = JSON.parse(String(ev.data)); } catch { return; }
-    if (m.type === 'challenge') {
-      const token = (await getSettings()).agentToken;
-      const expected = await hmac(token, `server|${myNonce}`);
-      if (!m.proof || m.proof !== expected || !m.nonce) {
-        sock.send(JSON.stringify({ type: 'auth', ok: false }));
-        lastError = 'wrongToken'; status = 'waiting'; sock.close();
-        return;
-      }
-      sock.send(JSON.stringify({ type: 'auth', ok: true, proof: await hmac(token, `ext|${m.nonce}`) }));
-      authed = true; status = 'connected'; lastError = ''; retryDelay = 750;
-      return;
-    }
-    if (!authed || m.id === undefined || !m.method) return;
+    if (m.id === undefined || !m.method) return;
     try {
       const result = await run(m.method, m.params ?? {});
       sock.send(JSON.stringify({ id: m.id, result: result === undefined ? null : result }));
@@ -285,12 +248,3 @@ async function run(method: string, p: Record<string, any>): Promise<unknown> {
   throw new Error(`Unknown method ${method}`);
 }
 
-function randomHex(bytes: number) {
-  return [...crypto.getRandomValues(new Uint8Array(bytes))].map((b) => b.toString(16).padStart(2, '0')).join('');
-}
-
-async function hmac(key: string, msg: string) {
-  const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(key), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
-  const sig = await crypto.subtle.sign('HMAC', k, new TextEncoder().encode(msg));
-  return [...new Uint8Array(sig)].map((b) => b.toString(16).padStart(2, '0')).join('');
-}

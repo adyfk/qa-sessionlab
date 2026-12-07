@@ -136,17 +136,17 @@ export const SOLUTIONS = [
     en: {
       title: 'Let an AI agent test your web app as multiple users (MCP)',
       metaDesc: 'Give Claude, Cursor or any MCP client real browser sessions per role: create users, open pages, click, type, compare roles, get bug reports.',
-      answer: 'QA SessionLab ships a zero-dependency MCP server. Register it in your AI client with the token from Settings → AI control, and the assistant gets 27 tools to create isolated sessions, open pages as a role, read/click/type, compare roles and record bug reports in your real Chrome.',
+      answer: 'QA SessionLab ships a zero-dependency MCP server. Register it in your AI client after enabling Settings → AI control, and the assistant gets 27 tools to create isolated sessions, open pages as a role, read/click/type, compare roles and record bug reports in your real Chrome.',
       steps: [
-        ['Copy the token', 'Open the QA SessionLab side panel → Settings → AI control and copy the token.'],
-        ['Register the MCP server', 'claude mcp add qa-sessionlab -e QSL_TOKEN=<token> -- node /path/to/qa-sessionlab/tools/mcp/qsl-mcp.mjs (other clients: run the same command with QSL_TOKEN).'],
+        ['Enable AI control', 'Open the QA SessionLab side panel → Settings → AI control and enable it.'],
+        ['Register the MCP server', 'claude mcp add qa-sessionlab -- node /path/to/qa-sessionlab/tools/mcp/qsl-mcp.mjs.'],
         ['Ask for a role test', '“Create Admin and Customer, log in to http://localhost:3000 as each, compare /orders and report permission differences.”'],
         ['Review the evidence', 'The assistant returns what each role saw, screenshots and Markdown bug reports with console errors and failed requests.'],
       ],
       why: [
         'Generic browser automation gives an AI one identity; role testing needs several isolated logins at once.',
         'qsl_compare_roles returns structured, comparable results instead of screenshots to interpret.',
-        'The bridge listens on 127.0.0.1 only and uses mutual HMAC authentication; the token never crosses the socket.',
+        'The bridge listens on 127.0.0.1 without authentication; local programs can control the extension when AI control is enabled.',
       ],
       faq: [
         ['Which AI clients work?', 'Any MCP client: Claude Code, Claude Desktop, Cursor and others that can start a stdio MCP server.'],
@@ -156,17 +156,17 @@ export const SOLUTIONS = [
     id: {
       title: 'Biarkan agen AI menguji aplikasi web Anda sebagai banyak user (MCP)',
       metaDesc: 'Beri Claude, Cursor atau klien MCP lain sesi browser per role: buat user, buka halaman, klik, ketik, bandingkan role dan dapat laporan bug.',
-      answer: 'QA SessionLab menyertakan server MCP tanpa dependensi. Daftarkan di klien AI Anda dengan token dari Pengaturan → Kontrol AI, dan asisten mendapat 27 tools untuk membuat sesi terisolasi, membuka halaman sebagai role, membaca/klik/ketik, membandingkan role dan merekam laporan bug di Chrome Anda.',
+      answer: 'QA SessionLab menyertakan server MCP tanpa dependensi. Daftarkan di klien AI Anda setelah mengaktifkan Pengaturan → Kontrol AI, dan asisten mendapat 27 tools untuk membuat sesi terisolasi, membuka halaman sebagai role, membaca/klik/ketik, membandingkan role dan merekam laporan bug di Chrome Anda.',
       steps: [
-        ['Salin token', 'Buka panel samping QA SessionLab → Pengaturan → Kontrol AI lalu salin token.'],
-        ['Daftarkan server MCP', 'claude mcp add qa-sessionlab -e QSL_TOKEN=<token> -- node /path/ke/qa-sessionlab/tools/mcp/qsl-mcp.mjs (klien lain: jalankan perintah yang sama dengan QSL_TOKEN).'],
+        ['Aktifkan kontrol AI', 'Buka panel samping QA SessionLab → Pengaturan → Kontrol AI lalu aktifkan.'],
+        ['Daftarkan server MCP', 'claude mcp add qa-sessionlab -- node /path/ke/qa-sessionlab/tools/mcp/qsl-mcp.mjs.'],
         ['Minta uji role', '“Buat Admin dan Customer, login masing-masing di http://localhost:3000, bandingkan /orders dan laporkan perbedaan izinnya.”'],
         ['Tinjau buktinya', 'Asisten mengembalikan apa yang dilihat tiap role, screenshot dan laporan bug Markdown berisi error console dan request gagal.'],
       ],
       why: [
         'Otomasi browser biasa memberi AI satu identitas; uji role butuh beberapa login terisolasi sekaligus.',
         'qsl_compare_roles mengembalikan hasil terstruktur yang bisa dibandingkan, bukan screenshot yang harus ditafsirkan.',
-        'Bridge hanya mendengarkan 127.0.0.1 dan memakai autentikasi HMAC dua arah; token tidak pernah lewat socket.',
+        'Bridge hanya mendengarkan 127.0.0.1 tanpa autentikasi; program lokal dapat mengendalikan ekstensi saat kontrol AI aktif.',
       ],
       faq: [
         ['Klien AI apa saja yang bisa?', 'Semua klien MCP: Claude Code, Claude Desktop, Cursor dan lainnya yang bisa menjalankan server MCP stdio.'],

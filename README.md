@@ -77,14 +77,14 @@ npm run build    # then "Load unpacked" → dist/
 
 ## AI control (MCP)
 
-AI control is on by default and protected by a token.
+AI control is on by default and uses an unauthenticated local connection. Any local program can control the extension while it is enabled.
 
-1. **Panel → Settings → AI control** → copy the **Token**.
+1. **Panel → Settings → AI control** → ensure AI control is enabled.
 2. Register the zero-dependency MCP server (Node ≥ 18):
    ```bash
-   claude mcp add qa-sessionlab -e QSL_TOKEN=<token> -- node /path/to/qa-sessionlab/tools/mcp/qsl-mcp.mjs
+   claude mcp add qa-sessionlab -- node /path/to/qa-sessionlab/tools/mcp/qsl-mcp.mjs
    ```
-   Other clients: run `node tools/mcp/qsl-mcp.mjs` with `QSL_TOKEN` (and `QSL_PORT` if you changed the port).
+   Other clients: run `node tools/mcp/qsl-mcp.mjs` with `QSL_PORT` if you changed the port.
 3. Settings shows **● connected**.
 
 Example prompt: *“Create Admin and Customer, log in to http://localhost:3000 as each, then compare /orders for both
@@ -138,7 +138,7 @@ free, open source, with no account or tracking.
 Yes: export a session as Playwright `storageState` JSON, or import one to create a session.
 
 **Can AI agents use it?**
-Yes, through the built-in MCP server (27 tools), local-only and token-protected.
+Yes, through the built-in MCP server (27 tools), local-only without authentication.
 
 ## Development
 

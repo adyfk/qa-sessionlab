@@ -3,7 +3,7 @@ import { refreshRules, restoreApplied } from './ctx';
 import { exportAll, importAll } from './backup';
 import { workerModeOf } from './csp';
 import { exportShare, importShare } from './share';
-import { agentStatus, ensureToken, startAgentBridge } from './agentBridge';
+import { agentStatus, startAgentBridge } from './agentBridge';
 import { allowServiceWorkers, guardOrigin, onSessionTabControlled, swBlockedOrigins } from './swGuard';
 import {
   activeRecording, activeRecordings, addStep, forgetTab, persistRecording, screenshot, startRecording, stopRecording, syncDebugger,
@@ -147,7 +147,7 @@ async function injectIntoOpenTabs() {
 
 chrome.runtime.onInstalled.addListener(async ({ reason }) => {
   await ready;
-  // v1.1.1: AI control became on-by-default (token still required). Apply once to existing installs.
+  // v1.1.1: AI control became on-by-default (local connection). Apply once to existing installs.
   const { agentDefaultV2 } = await chrome.storage.local.get('agentDefaultV2');
   if (!agentDefaultV2) {
     await saveSettings({ agentEnabled: true });
@@ -336,7 +336,7 @@ async function handle(msg: Msg, sender: chrome.runtime.MessageSender): Promise<u
     case 'exportStorageState': return exportStorageState(msg.id);
     case 'importStorageState': return importStorageState(msg.name, msg.state);
     case 'saveSettings': return saveSettings(msg.patch);
-    case 'agentStatus': return { ...agentStatus(), token: await ensureToken() };
+    case 'agentStatus': return agentStatus();
     case 'swBlockedOrigins': return swBlockedOrigins();
     case 'allowServiceWorkers': return allowServiceWorkers(msg.origin);
     case 'fillTab': return fillTab(msg.tabId);

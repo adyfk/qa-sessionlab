@@ -4,20 +4,18 @@
 //   AI client (Claude Code / Desktop / Cursor …) ⇄ stdio MCP ⇄ this process ⇄ ws://127.0.0.1:PORT ⇄ extension
 //
 // Zero dependencies (Node ≥ 18). Configure with env vars:
-//   QSL_TOKEN  token shown in the extension: Settings → AI control   (required)
 //   QSL_PORT   port, default 17321 (must match the extension setting)
 //
 // Register in Claude Code:
-//   claude mcp add qa-sessionlab -e QSL_TOKEN=<token> -- node /path/to/tools/mcp/qsl-mcp.mjs
+//   claude mcp add qa-sessionlab -- node /path/to/tools/mcp/qsl-mcp.mjs
 import http from 'node:http';
 import crypto from 'node:crypto';
 
 const PORT = Number(process.env.QSL_PORT || 17321);
-const TOKEN = process.env.QSL_TOKEN || '';
 const log = (...a) => process.stderr.write(`[qsl-mcp] ${a.join(' ')}\n`);
 
 // ---------------- minimal WebSocket server (RFC 6455, text frames) ----------------
-let ext = null; // { send(obj), authed }
+let ext = null; // { send(obj), connected }
 let nextId = 1;
 const pending = new Map();
 
@@ -36,7 +34,7 @@ server.on('upgrade', (req, socket, head) => {
   const accept = crypto.createHash('sha1').update(req.headers['sec-websocket-key'] + '258EAFA5-E914-47DA-95CA-C5AB0DC85B11').digest('base64');
   socket.write(`HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ${accept}\r\n\r\n`);
   socket.setNoDelay(true);
-  const conn = { authed: false, send: (o) => socket.write(frame(JSON.stringify(o))) };
+  const conn = { connected: false, send: (o) => socket.write(frame(JSON.stringify(o))) };
   let buf = Buffer.alloc(0);
   let fragments = [];
   const onData = (chunk) => {
@@ -71,32 +69,21 @@ server.on('upgrade', (req, socket, head) => {
 
 function onExtMessage(conn, text) {
   let m; try { m = JSON.parse(text); } catch { return; }
-  // Mutual challenge-response (HMAC-SHA256); the token never travels over the socket.
-  if (m.type === 'hello' && typeof m.nonce === 'string') {
-    conn.nonce = crypto.randomBytes(16).toString('hex');
-    conn.send({ type: 'challenge', nonce: conn.nonce, proof: hmac(`server|${m.nonce}`) });
+  if (m.type === 'hello' && m.product === 'qa-sessionlab') {
+    conn.connected = true; ext = conn; log('extension connected (QA SessionLab)');
     return;
   }
-  if (m.type === 'auth') {
-    if (m.ok && conn.nonce && safeEqual(m.proof, hmac(`ext|${conn.nonce}`))) { conn.authed = true; ext = conn; log('extension connected (QA SessionLab)'); }
-    else if (!m.ok) log('extension rejected the token: copy it again from Settings → AI control');
-    else log('a client failed to prove the token; ignored');
-    return;
-  }
-  if (!conn.authed) return;
+  if (!conn.connected || ext !== conn) return;
   const p = pending.get(m.id);
   if (!p) return;
   pending.delete(m.id);
   m.error ? p.reject(new Error(m.error)) : p.resolve(m.result);
 }
 
-const hmac = (msg) => crypto.createHmac('sha256', TOKEN).update(msg).digest('hex');
-const safeEqual = (a, b) => typeof a === 'string' && a.length === b.length && crypto.timingSafeEqual(Buffer.from(a), Buffer.from(b));
-
 async function waitForExtension(ms = 20000) {
   const end = Date.now() + ms;
   while (!ext && Date.now() < end) await new Promise((r) => setTimeout(r, 100));
-  if (!ext) throw new Error(`QA SessionLab is not connected. In Chrome: QA SessionLab → Settings → AI control → turn it on (port ${PORT}) and make sure QSL_TOKEN matches.`);
+  if (!ext) throw new Error(`QA SessionLab is not connected. In Chrome: QA SessionLab → Settings → AI control → turn it on (port ${PORT}).`);
 }
 
 async function callExt(method, params = {}, timeoutMs = 60000) {
@@ -200,4 +187,3 @@ async function onRpc(line) {
     }
   } catch (e) { return fail(-32603, e.message); }
 }
-if (!TOKEN) log('QSL_TOKEN is not set: copy the token from QA SessionLab → Settings → AI control');

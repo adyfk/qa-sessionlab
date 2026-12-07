@@ -83,7 +83,7 @@ export const ja: Dict = {
   'set.inherit': 'セッションのタブから開いたリンクは同じセッションに残る', 'set.inheritHint': 'target=_blank、window.open、中クリックに適用。',
   'set.mask': '録画でパスワード / OTP / カードを隠す', 'set.maskHint': '記録されたステップには値の代わりに •••••• が表示されます。',
   'set.emailDomain': 'テスト用メールのドメイン（メールキャッチャーが受信するもの。例: mailinator.com や Mailpit のドメイン）',
-  'set.ai': 'AI 操作（MCP）', 'set.aiHint': 'AI エージェント（Claude Code、Claude Desktop、Cursor…）に SessionLab を操作させます: ロール作成、ロールとしてページを開く、読み取り/クリック/入力、ロール比較、バグ録画。ローカルのみ、下のトークンで保護。',
+  'set.ai': 'AI 操作（MCP）', 'set.aiHint': 'AI エージェント（Claude Code、Claude Desktop、Cursor…）に SessionLab を操作させます: ロール作成、ロールとしてページを開く、読み取り/クリック/入力、ロール比較、バグ録画。認証なしのローカル接続。',
   'set.aiAllow': 'AI 操作を許可', 'set.aiConnected': '● 接続済み', 'set.aiConnecting': '接続中…', 'set.aiWaiting': 'MCP サーバーを待機中',
   'set.port': 'ポート', 'set.token': 'トークン', 'set.tokenCopied': 'トークンをコピーしました', 'set.register': 'Claude Code に登録（フォルダのパスを置き換えてください）',
   'set.cmdCopied': 'コマンドをコピーしました', 'set.newToken': '新しいトークンを生成', 'set.aiNoServer': '127.0.0.1:{port} で MCP サーバーがまだ動いていません', 'set.aiWrongToken': 'MCP サーバーのトークンが違います — トークンをコピーし直してください',

@@ -136,8 +136,6 @@ export interface Settings {
   /** Let a local AI agent control the extension through the MCP bridge (off by default). */
   agentEnabled: boolean;
   agentPort: number;
-  /** Shared secret the MCP server must present; generated on first enable. */
-  agentToken: string;
   /** UI language: 'auto' (browser) or a code from shared/i18n LANGUAGES. */
   language: string;
 }
@@ -150,6 +148,5 @@ export const DEFAULT_SETTINGS: Settings = {
   testEmailDomain: 'example.test',
   agentEnabled: true,
   agentPort: 17321,
-  agentToken: '',
   language: 'auto',
 };

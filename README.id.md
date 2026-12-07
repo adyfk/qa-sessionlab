@@ -67,10 +67,10 @@ npm run build    # lalu "Load unpacked" → dist/
 
 ## Kontrol oleh AI (MCP)
 
-1. **Panel → Pengaturan → Kontrol AI** → salin **Token** (fitur ini aktif secara default, dilindungi token).
+1. **Panel → Pengaturan → Kontrol AI** → pastikan kontrol AI aktif. Koneksi lokal tidak memakai autentikasi; program lokal dapat mengendalikan ekstensi saat fitur ini aktif.
 2. Daftarkan server MCP (tanpa dependensi, Node ≥ 18):
    ```bash
-   claude mcp add qa-sessionlab -e QSL_TOKEN=<token> -- node /path/ke/qa-sessionlab/tools/mcp/qsl-mcp.mjs
+   claude mcp add qa-sessionlab -- node /path/ke/qa-sessionlab/tools/mcp/qsl-mcp.mjs
    ```
 3. Status berubah menjadi **● terhubung**.
 

@@ -83,7 +83,7 @@ export const zh_CN: Dict = {
   'set.inherit': '从会话标签页打开的链接留在该会话中', 'set.inheritHint': '适用于 target=_blank、window.open 和中键点击。',
   'set.mask': '在录制中隐藏密码 / 验证码 / 卡号', 'set.maskHint': '录制的步骤显示 •••••• 而不是实际值。',
   'set.emailDomain': '测试邮箱域名（使用你的邮件捕获工具能接收的域名，例如 mailinator.com 或 Mailpit 域名）',
-  'set.ai': 'AI 控制（MCP）', 'set.aiHint': '允许 AI 代理（Claude Code、Claude Desktop、Cursor…）操作 SessionLab：创建角色、以某角色打开页面、读取/点击/输入、比较角色、录制 Bug。仅限本机，并由下方令牌保护。',
+  'set.ai': 'AI 控制（MCP）', 'set.aiHint': '允许 AI 代理（Claude Code、Claude Desktop、Cursor…）操作 SessionLab：创建角色、以某角色打开页面、读取/点击/输入、比较角色、录制 Bug。仅本机连接，无身份验证。',
   'set.aiAllow': '允许 AI 控制', 'set.aiConnected': '● 已连接', 'set.aiConnecting': '连接中…', 'set.aiWaiting': '等待 MCP 服务器',
   'set.port': '端口', 'set.token': '令牌', 'set.tokenCopied': '令牌已复制', 'set.register': '注册到 Claude Code（替换文件夹路径）',
   'set.cmdCopied': '命令已复制', 'set.newToken': '生成新令牌', 'set.aiNoServer': '127.0.0.1:{port} 上还没有运行 MCP 服务器', 'set.aiWrongToken': 'MCP 服务器使用了不同的令牌 — 请重新复制令牌',

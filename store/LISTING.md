@@ -54,9 +54,9 @@ TEST DATA
 • 28 edge cases: boundary lengths, unicode, emoji, RTL, quotes, injection probes
 • Fill a whole form from the right-click menu
 
-AI AGENT CONTROL (token-protected, can be switched off in Settings)
+AI AGENT CONTROL (can be switched off in Settings)
 • Built-in MCP bridge: let Claude, Cursor or any MCP client create roles, open pages, click, type, compare roles and record bugs
-• Local only (127.0.0.1) and protected by a token
+• Local only (127.0.0.1), without authentication
 
 LANGUAGES
 English, Bahasa Indonesia, Español, Português (Brasil), 日本語, 简体中文 — follows your browser or pick one in Settings.

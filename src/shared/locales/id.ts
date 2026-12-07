@@ -94,7 +94,7 @@ export const id: Dict = {
   'set.inherit': 'Link yang dibuka dari tab sesi tetap di sesi itu', 'set.inheritHint': 'Berlaku untuk target=_blank, window.open dan klik-tengah.',
   'set.mask': 'Samarkan password / OTP / kartu di rekaman', 'set.maskHint': 'Langkah yang terekam menampilkan •••••• alih-alih nilainya.',
   'set.emailDomain': 'Domain email uji (pakai domain yang diterima mail catcher Anda, mis. mailinator.com atau domain Mailpit Anda)',
-  'set.ai': 'Kontrol AI (MCP)', 'set.aiHint': 'Izinkan agen AI (Claude Code, Claude Desktop, Cursor…) mengendalikan SessionLab: membuat role, membuka halaman sebagai role, membaca/klik/ketik, membandingkan role, merekam bug. Hanya lokal, dilindungi token di bawah.',
+  'set.ai': 'Kontrol AI (MCP)', 'set.aiHint': 'Izinkan agen AI (Claude Code, Claude Desktop, Cursor…) mengendalikan SessionLab: membuat role, membuka halaman sebagai role, membaca/klik/ketik, membandingkan role, merekam bug. Koneksi lokal tanpa autentikasi.',
   'set.aiAllow': 'Izinkan kontrol AI', 'set.aiConnected': '● terhubung', 'set.aiConnecting': 'menghubungkan…', 'set.aiWaiting': 'menunggu server MCP',
   'set.port': 'Port', 'set.token': 'Token', 'set.tokenCopied': 'Token tersalin', 'set.register': 'Daftarkan ke Claude Code (ganti path foldernya)',
   'set.cmdCopied': 'Perintah tersalin', 'set.newToken': 'Buat token baru', 'set.aiNoServer': 'Belum ada server MCP yang berjalan di 127.0.0.1:{port}', 'set.aiWrongToken': 'Server MCP memakai token yang berbeda — salin token lagi',

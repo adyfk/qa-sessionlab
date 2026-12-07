@@ -12,14 +12,13 @@ Include the version, browser, steps to reproduce and the impact you expect. You 
 
 - One session's cookies, storage or cached responses becoming visible to another session or to the normal browser profile
 - A web page gaining access to privileged extension commands, cookies or recordings
-- The AI-control bridge (`tools/mcp/qsl-mcp.mjs` ↔ extension) accepting an unauthenticated peer or leaking its token
 - Weaknesses in the encrypted session-share format
 
 ## Design notes
 
 - No servers, no analytics, no remote code. Nothing leaves the browser unless the user exports it.
 - Content scripts can only use the narrow `cs:*` message channel; everything else is reserved for extension pages.
-- The AI bridge listens on `127.0.0.1` only, accepts only extension origins and uses mutual HMAC-SHA256 challenge-response; the token never crosses the socket.
+- The AI bridge listens on `127.0.0.1` without authentication. Local programs can impersonate the server or extension and control the browser when AI control is enabled. Disable AI control when not in use.
 - Shared sessions use AES-256-GCM with a PBKDF2-SHA256 (310 000 iterations) key derived from a passphrase.
 
 Known, documented limitations (not vulnerabilities) are listed in the README.
