@@ -17,7 +17,7 @@ jobs:
       - run: npm run package
       - name: Check tag matches manifest version
         run: test "v$(node -p "require('./dist/manifest.json').version")" = "${GITHUB_REF_NAME}"
-      - uses: softprops/action-gh-release@v2
+      - uses: softprops/action-gh-release@v3
         with:
           files: qa-sessionlab.zip
           body_path: .github/release-notes.md
